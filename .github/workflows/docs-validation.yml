@@ -54,7 +54,7 @@ jobs:
       - name: Apply backend refactor
         run: |
           set +e
-          python - <<'PYCODE' > refactor-debug.log 2>&1
+          python - <<'PYCODE' > /tmp/refactor-debug.log 2>&1
           import gzip
           from pathlib import Path
           payload = Path('.github/refactor_backend_architecture.py.gz')
@@ -67,8 +67,9 @@ jobs:
           PYCODE
           status=$?
           set -e
-          cat refactor-debug.log || true
+          cat /tmp/refactor-debug.log || true
           if [ "$status" -ne 0 ]; then
+            cp /tmp/refactor-debug.log refactor-debug.log
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add refactor-debug.log
