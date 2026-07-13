@@ -90,6 +90,50 @@ jobs:
           python backend/quality/check_backend_architecture.py
           python -m compileall -q backend/apps backend/config backend/infrastructure backend/quality
 
+      - name: Package validated changes
+        run: |
+          python - <<'PYCODE'
+          from pathlib import Path
+          import shutil
+          import subprocess
+
+          target = Path('/tmp/backend-refactor-tree')
+          target.mkdir(parents=True, exist_ok=True)
+          output = subprocess.check_output(
+              ['git', 'status', '--porcelain=v1', '-z'],
+              text=False,
+          )
+          deleted = []
+          for raw in output.split(b'\0'):
+              if not raw:
+                  continue
+              entry = raw.decode('utf-8', errors='surrogateescape')
+              status = entry[:2]
+              path_text = entry[3:]
+              if ' -> ' in path_text:
+                  path_text = path_text.split(' -> ', 1)[1]
+              path = Path(path_text)
+              if path.exists() and path.is_file():
+                  destination = target / path
+                  destination.parent.mkdir(parents=True, exist_ok=True)
+                  shutil.copy2(path, destination)
+              elif 'D' in status:
+                  deleted.append(path_text)
+          (target / '__deleted_paths__.txt').write_text(
+              '\n'.join(sorted(set(deleted))) + ('\n' if deleted else ''),
+              encoding='utf-8',
+          )
+          PYCODE
+
+      - name: Upload validated refactor tree
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-refactor-tree
+          path: /tmp/backend-refactor-tree
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 2
+
       - name: Commit refactor
         run: |
           git config user.name "github-actions[bot]"
