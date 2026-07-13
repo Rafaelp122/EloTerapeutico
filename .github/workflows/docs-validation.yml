@@ -92,32 +92,31 @@ jobs:
 
       - name: Package validated changes
         run: |
+          git add -A
           python - <<'PYCODE'
           from pathlib import Path
           import shutil
           import subprocess
 
           target = Path('/tmp/backend-refactor-tree')
+          if target.exists():
+              shutil.rmtree(target)
           target.mkdir(parents=True, exist_ok=True)
           output = subprocess.check_output(
-              ['git', 'status', '--porcelain=v1', '-z'],
+              ['git', 'diff', '--cached', '--name-only', '--no-renames', '-z'],
               text=False,
           )
           deleted = []
           for raw in output.split(b'\0'):
               if not raw:
                   continue
-              entry = raw.decode('utf-8', errors='surrogateescape')
-              status = entry[:2]
-              path_text = entry[3:]
-              if ' -> ' in path_text:
-                  path_text = path_text.split(' -> ', 1)[1]
+              path_text = raw.decode('utf-8', errors='surrogateescape')
               path = Path(path_text)
               if path.exists() and path.is_file():
                   destination = target / path
                   destination.parent.mkdir(parents=True, exist_ok=True)
                   shutil.copy2(path, destination)
-              elif 'D' in status:
+              else:
                   deleted.append(path_text)
           (target / '__deleted_paths__.txt').write_text(
               '\n'.join(sorted(set(deleted))) + ('\n' if deleted else ''),
@@ -128,7 +127,7 @@ jobs:
       - name: Upload validated refactor tree
         uses: actions/upload-artifact@v4
         with:
-          name: backend-refactor-tree
+          name: backend-refactor-tree-complete
           path: /tmp/backend-refactor-tree
           if-no-files-found: error
           include-hidden-files: true
@@ -138,7 +137,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
           if git diff --cached --quiet; then
             echo "No changes to commit."
             exit 0
