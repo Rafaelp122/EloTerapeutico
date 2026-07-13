@@ -55,17 +55,18 @@ jobs:
         id: refactor
         continue-on-error: true
         run: |
+          cat .github/refactor_chunks/part-*.txt | base64 --decode > /tmp/refactor_backend_architecture.py
           python - <<'PYCODE' > /tmp/refactor-debug.log 2>&1
-          import gzip
           from pathlib import Path
-          payload = Path('.github/refactor_backend_architecture.py.gz')
-          source = gzip.decompress(payload.read_bytes())
+          source = Path('/tmp/refactor_backend_architecture.py').read_bytes()
           virtual_file = Path('.github/refactor_backend_architecture.py').resolve()
           exec(compile(source, str(virtual_file), 'exec'), {
               '__name__': '__main__',
               '__file__': str(virtual_file),
           })
           PYCODE
+          rm -rf .github/refactor_chunks
+          rm -f .github/refactor_backend_architecture.py.gz
 
       - name: Upload refactor diagnostics
         if: always()
