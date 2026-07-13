@@ -57,7 +57,7 @@ from apps.records.treatment_models import (
     ClinicalFormResponse,
     TreatmentGoal,
 )
-from core.audit import AuditLog, log_access
+from apps.audit.services.access_logging import AuditLog, log_access
 
 
 class RecordPagination(PageNumberPagination):

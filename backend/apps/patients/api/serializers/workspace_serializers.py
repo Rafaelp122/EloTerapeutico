@@ -9,7 +9,7 @@ from rest_framework import serializers
 
 from apps.patients.models import Patient, PatientProfessional
 from apps.users.models import User
-from core.validators import validate_cpf, validate_phone
+from apps.core.validators import validate_cpf, validate_phone
 
 
 class PatientProfessionalSerializer(serializers.ModelSerializer):

@@ -20,7 +20,7 @@ from apps.records.api.serializers.legacy_serializers import (
     EvolutionUpdateSerializer,
 )
 from apps.records.models import Anamnesis, Evolution
-from core.audit import AuditLog, AuditLogMixin, log_access
+from apps.audit.services.access_logging import AuditLog, AuditLogMixin, log_access
 
 
 class AnamnesisView(generics.GenericAPIView):

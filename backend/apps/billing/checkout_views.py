@@ -16,7 +16,7 @@ from apps.billing.serializers import (
     SubscriptionSerializer,
 )
 from apps.billing.services.checkout import CheckoutBusinessError, create_checkout_order
-from apps.billing.services.gateways.asaas import AsaasGateway
+from infrastructure.payments.asaas.client import AsaasGateway
 from apps.billing.services.gateways.base import GatewayError
 from apps.billing.views import _checkout_response_payload, _service_checkout_data
 

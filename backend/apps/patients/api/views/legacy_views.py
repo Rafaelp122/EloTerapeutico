@@ -20,7 +20,7 @@ from apps.patients.api.serializers.legacy_serializers import (
     PatientListSerializer,
 )
 from apps.patients.models import Patient
-from core.audit import AuditLogMixin
+from apps.audit.services.access_logging import AuditLogMixin
 
 
 class PatientPermission(IsAuthenticated):

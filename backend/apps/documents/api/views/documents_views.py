@@ -28,7 +28,7 @@ from apps.documents.services.core_services import (
     import_library_template,
 )
 from apps.documents.services.placeholders import list_placeholders
-from core.audit import AuditLog, log_access
+from apps.audit.services.access_logging import AuditLog, log_access
 
 
 class IsClinicalDocumentUser(IsAuthenticated):

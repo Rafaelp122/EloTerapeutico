@@ -13,8 +13,8 @@ from apps.financeiro.models import FinancialTransaction
 from apps.financeiro.selectors.transactions import transactions_accessible_to
 from apps.patients.models import Patient
 from apps.records.models import Evolution
-from core.exceptions import custom_exception_handler
-from core.pagination import StandardResultsPagination
+from apps.core.exceptions import custom_exception_handler
+from apps.core.api.pagination import StandardResultsPagination
 
 
 def test_exception_handler_wraps_method_not_allowed():

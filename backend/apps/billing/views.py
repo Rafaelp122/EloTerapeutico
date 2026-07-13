@@ -22,7 +22,7 @@ from apps.billing.serializers import (
     PlanSerializer,
     SubscriptionSerializer,
 )
-from apps.billing.services.gateways.asaas import AsaasGateway
+from infrastructure.payments.asaas.client import AsaasGateway
 from apps.billing.services.gateways.base import GatewayError
 from apps.billing.services.orders import create_billing_order, upsert_gateway_payment
 from apps.billing.services.subscriptions import (
